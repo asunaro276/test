@@ -1,0 +1,28 @@
+name: Create PR
+on: workflow_dispatch
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: token
+        with:
+          app-id: ${{ secrets.TEST_APP_ID }}
+          private-key: ${{ secrets.TEST_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ steps.token.outputs.token }}
+
+      - name: Create branch and push
+        run: |
+          git checkout -b test-branch-${{ github.run_id }}
+          echo "test" >> test.txt
+          git add test.txt
+          git commit -m "test"
+          git push origin test-branch-${{ github.run_id }}
+
+      - name: Create PR
+        run: gh pr create --title "test" --body "test" --base main
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
